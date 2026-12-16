@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الأسئلة الشائعة والتواصل — mando store</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'info': '#38BDF8',
+        'on-info': '#082F49',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC329',
+        'light-on-secondary-container': '#6F5100',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FDFCFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#1F1A1A',
+        'light-surface': '#FFF8F7',
+        'light-surface-dim': '#E1D8D7',
+        'light-surface-bright': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF1F1',
+        'light-surface-container': '#F6ECEB',
+        'light-surface-container-high': '#F0E6E5',
+        'light-surface-container-highest': '#EAE0E0',
+        'light-on-surface': '#1F1A1A',
+        'light-surface-variant': '#FFDBCE',
+        'light-on-surface-variant': '#5A4138',
+        'light-outline': '#8E7166',
+        'light-outline-variant': '#E2BFB2',
+        'light-inverse-surface': '#342F2F',
+        'light-inverse-on-surface': '#F9EEEE',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#401100',
+        'dark-secondary': '#FFC640',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#E3AA00',
+        'dark-on-secondary-container': '#5A4100',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#161212',
+        'dark-on-background': '#EAE0E0',
+        'dark-surface': '#161212',
+        'dark-surface-dim': '#161212',
+        'dark-surface-bright': '#3D3838',
+        'dark-surface-container-lowest': '#110D0D',
+        'dark-surface-container-low': '#1F1A1A',
+        'dark-surface-container': '#231E1E',
+        'dark-surface-container-high': '#2E2929',
+        'dark-surface-container-highest': '#393333',
+        'dark-on-surface': '#EAE0E0',
+        'dark-surface-variant': '#5A4138',
+        'dark-on-surface-variant': '#E2BFB2',
+        'dark-outline': '#A98A7E',
+        'dark-outline-variant': '#5A4138',
+        'dark-inverse-surface': '#EAE0E0',
+        'dark-inverse-on-surface': '#342F2F',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Rubik"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Rubik"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary dark:selection:bg-dark-primary selection:text-light-on-primary dark:selection:text-dark-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (Matches all mando store screens) -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">terminal</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">mando store</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr" data-design-text-token="mono-sm">mando.store</span>
+          </div>
+        </div>
+
+        <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../home/Home.html#projects" class="px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">المشاريع</a>
+          <a href="../home/Home.html#live-demo" class="px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">تجربة حية</a>
+          <a href="../blog/Blog.html" class="px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">المدونة</a>
+          <a href="../benchmarks/Benchmarks.html" class="px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">مقارنة الأداء</a>
+          <a href="../roadmap/Roadmap.html" class="px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">خريطة الطريق</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="تبديل الوضع الداكن والفاتح" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">light_mode</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <a href="#contact-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90">
+            <span data-design-text-token="label-lg">تواصل معي</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl flex flex-col gap-section">
+
+      <!-- Page Header -->
+      <section aria-labelledby="page-heading" class="flex flex-col gap-gutter-xs max-w-prose">
+        <h1 id="page-heading" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">الأسئلة الشائعة والتواصل السريع</h1>
+        <p class="text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          إجابات مباشرة حول التراخيص والدعم التقني لمشاريع mando store، مع نموذج تواصل سريع للاستفسارات والشراكات.
+        </p>
+      </section>
+
+      <!-- Two-Column Grid: FAQ Accordion + Quick Contact Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-gutter-xl items-start">
+
+        <!-- FAQ Section -->
+        <section id="faq" aria-labelledby="faq-heading" class="flex flex-col gap-gutter-md">
+          <h2 id="faq-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">الأسئلة المتكررة</h2>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- FAQ 1 -->
+            <div class="faq-item rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <button type="button" aria-expanded="true" class="faq-trigger w-full flex items-center justify-between gap-gutter-md p-gutter-lg text-right font-headline text-title-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md">ما نوع التراخيص المستخدمة في مشاريع mando store؟</span>
+                <span class="faq-chevron material-symbols-outlined text-title-lg text-light-primary dark:text-dark-secondary shrink-0" aria-hidden="true">expand_less</span>
+              </button>
+              <div class="faq-body px-gutter-lg pb-gutter-lg text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                <p data-design-text-token="body-md">جميع المكتبات والأدوات الأساسية في mando store منشورة تحت رخصة MIT مفتوحة المصدر، مما يتيح لك استخدامها وتعديلها ودمجها في المشاريع الشخصية والتجارية بحرية كاملة.</p>
+              </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-item rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-gutter-md p-gutter-lg text-right font-headline text-title-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md">هل تعمل أدوات WebAssembly مباشرة دون خادم خلفي؟</span>
+                <span class="faq-chevron material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-body px-gutter-lg pb-gutter-lg text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" hidden>
+                <p data-design-text-token="body-md">نعم، حزمة nassar-wasm وmقياس تعمل بالكامل داخل المتصفح أو بيئة Node.js / Deno دون إرسال أي بيانات إلى خوادم خارجية، مع دعم كامل للعمل دون اتصال.</p>
+              </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-item rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-gutter-md p-gutter-lg text-right font-headline text-title-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md">كيف أبلغ عن خلل برمجي أو أقترح ميزة جديدة؟</span>
+                <span class="faq-chevron material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-body px-gutter-lg pb-gutter-lg text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" hidden>
+                <p data-design-text-token="body-md">يمكنك فتح تذكرة مباشرة في مستودع المشروع على GitHub أو استخدام نموذج اقتراح الميزات في صفحة خريطة الطريق أو إرسال التفاصيل عبر نموذج التواصل الجانبي.</p>
+              </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="faq-item rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-gutter-md p-gutter-lg text-right font-headline text-title-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md">هل تتوفر استشارات تقنية أو تخصيص للأنظمة؟</span>
+                <span class="faq-chevron material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-body px-gutter-lg pb-gutter-lg text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" hidden>
+                <p data-design-text-token="body-md">نعم، نوفر جلسات مراجعة معمارية وتكامل مخصص لمحركات البحث العربية وتحسين الأداء للشركات عبر اختيار نوع الاستفسار المناسب في نموذج التواصل.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Contact Form & Direct Copy -->
+        <aside id="contact-form" class="flex flex-col gap-gutter-lg">
+          <section aria-labelledby="form-heading" class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="form-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">نموذج التواصل السريع</h2>
+              <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">نرد عادةً خلال 24 ساعة في أيام العمل.</p>
+            </div>
+
+            <form id="quick-contact-form" class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-name" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">الاسم الكامل</label>
+                <input id="contact-name" type="text" required placeholder="مثال: أحمد العتيبي" class="w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-email-input" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">البريد الإلكتروني</label>
+                <input id="contact-email-input" type="email" required dir="ltr" placeholder="name@company.com" class="w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-topic" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">موضوع الرسالة</label>
+                <select id="contact-topic" class="w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                  <option value="support">استفسار تقني حول مشروع</option>
+                  <option value="consulting">استشارة وتطوير مخصص</option>
+                  <option value="bug">تبليغ عن مشكلة برمجية</option>
+                  <option value="other">شراكة أو تعاون</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-msg" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">تفاصيل الرسالة</label>
+                <textarea id="contact-msg" rows="4" required placeholder="اشرح سؤالك أو تفاصيل المشروع باختصار..." class="w-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0"></textarea>
+              </div>
+
+              <button id="contact-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-sm px-gutter-lg rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-label text-label-lg hover:opacity-90 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                <span id="contact-submit-text" data-design-text-token="label-lg">إرسال الرسالة</span>
+              </button>
+
+              <p id="contact-success-msg" hidden class="p-gutter-sm rounded-md bg-success text-on-success font-label text-label-md text-center" data-design-text-token="label-md">
+                تم استلام رسالتك بنجاح! سيتواصل معك فريق mando store قريباً.
+              </p>
+            </form>
+          </section>
+
+          <!-- Direct Email Copy Box -->
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-secondary shrink-0" aria-hidden="true">mail</span>
+              <span id="direct-email" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface truncate" dir="ltr" data-design-text-token="mono-sm">contact@mando.store</span>
+            </div>
+            <button id="copy-direct-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-primary dark:hover:bg-dark-primary hover:text-light-on-primary dark:hover:text-dark-on-primary transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span id="copy-direct-label" data-design-text-token="label-md">نسخ</span>
+            </button>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <!-- Footer (Matches all mando store screens) -->
+    <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          © 2026 mando store — جميع المشاريع مفتوحة المصدر تحت رخصة MIT.
+        </p>
+        <div class="flex items-center gap-gutter-md font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <a href="#faq" class="hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-md">الأسئلة الشائعة</a>
+          <a href="../benchmarks/Benchmarks.html#changelog" class="hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-md">سجل الإصدارات</a>
+          <a href="../roadmap/Roadmap.html" class="hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-md">خريطة الطريق</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Dark / Light mode toggle
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        const body = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-chevron');
+        btn.setAttribute('aria-expanded', String(!expanded));
+        body.hidden = expanded;
+        icon.textContent = expanded ? 'expand_more' : 'expand_less';
+      });
+    });
+
+    // Quick contact form submit
+    document.getElementById('quick-contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('contact-success-msg').hidden = false;
+      document.getElementById('contact-submit-text').textContent = 'تم الإرسال ✓';
+      e.target.reset();
+    });
+
+    // Copy direct email
+    const copyBtn = document.getElementById('copy-direct-btn');
+    const copyLabel = document.getElementById('copy-direct-label');
+    const emailVal = document.getElementById('direct-email').textContent.trim();
+    copyBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(emailVal);
+        }
+      } catch (e) {}
+      copyLabel.textContent = 'تم النسخ ✓';
+      setTimeout(() => { copyLabel.textContent = 'نسخ'; }, 2000);
+    });
+  </script>
+
+
+</body></html>

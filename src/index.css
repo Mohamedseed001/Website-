@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-success: #34D399;
+  --color-on-success: #022C22;
+  --color-warning: #FBBF24;
+  --color-on-warning: #451A03;
+  --color-info: #38BDF8;
+  --color-on-info: #082F49;
+
+  --color-light-primary: #A33900;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #CC4900;
+  --color-light-on-primary-container: #FFFBFF;
+  --color-light-secondary: #795900;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFC329;
+  --color-light-on-secondary-container: #6F5100;
+  --color-light-tertiary: #005DA8;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-surface: #FFF8F7;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FCF1F1;
+  --color-light-surface-container: #F6ECEB;
+  --color-light-surface-container-high: #F0E6E5;
+  --color-light-surface-container-highest: #EAE0E0;
+  --color-light-on-surface: #1F1A1A;
+  --color-light-on-surface-variant: #5A4138;
+  --color-light-outline: #8E7166;
+  --color-light-outline-variant: #E2BFB2;
+
+  --color-dark-primary: #FFB599;
+  --color-dark-on-primary: #5A1C00;
+  --color-dark-primary-container: #F66018;
+  --color-dark-on-primary-container: #401100;
+  --color-dark-secondary: #FFC640;
+  --color-dark-on-secondary: #402D00;
+  --color-dark-secondary-container: #E3AA00;
+  --color-dark-on-secondary-container: #5A4100;
+  --color-dark-tertiary: #A4C9FF;
+  --color-dark-on-tertiary: #00315D;
+  --color-dark-surface: #161212;
+  --color-dark-surface-container-lowest: #110D0D;
+  --color-dark-surface-container-low: #1F1A1A;
+  --color-dark-surface-container: #231E1E;
+  --color-dark-surface-container-high: #2E2929;
+  --color-dark-surface-container-highest: #393333;
+  --color-dark-on-surface: #EAE0E0;
+  --color-dark-on-surface-variant: #E2BFB2;
+  --color-dark-outline: #A98A7E;
+  --color-dark-outline-variant: #5A4138;
+
+  --font-display: "Rubik", sans-serif;
+  --font-headline: "Rubik", sans-serif;
+  --font-body: "Rubik", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

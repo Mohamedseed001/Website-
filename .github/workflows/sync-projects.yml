@@ -1,0 +1,58 @@
+name: Auto Sync Projects Metadata & Screenshots
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'projects/**'
+      - 'src/projects/**'
+      - 'scripts/automate-projects.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-and-capture:
+    name: Analyze README, Capture Screenshots & Link Comments
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Playwright & Chromium for automated screenshots
+        run: npx --yes playwright install chromium --with-deps
+
+      - name: Analyze project files, capture screenshots & generate metadata
+        env:
+          GISCUS_REPO: ${{ github.repository }}
+          GISCUS_REPO_ID: ${{ vars.GISCUS_REPO_ID }}
+          GISCUS_CATEGORY: ${{ vars.GISCUS_CATEGORY || 'General' }}
+          GISCUS_CATEGORY_ID: ${{ vars.GISCUS_CATEGORY_ID }}
+        run: npx tsx scripts/automate-projects.ts
+
+      - name: Verify production build
+        run: npm run build
+
+      - name: Commit generated metadata & screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/metadata/projects.json src/projects/ public/screenshots/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(projects): auto-sync metadata, screenshots & comments"
+            git push
+          else
+            echo "No metadata or screenshot changes detected."
+          fi

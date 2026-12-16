@@ -1,0 +1,6 @@
+{
+  "name": "mando store — معرض المشاريع البرمجية",
+  "description": "موقع شخصي احترافي لعرض المشاريع البرمجية مفتوحة المصدر مع تجربة حية داخل المتصفح، مقارنة الأداء، المدونة التقنية، وخريطة الطريق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
