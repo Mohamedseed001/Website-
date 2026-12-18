@@ -128,7 +128,7 @@ async function runPreviewAndCapture(
   if (!previewCommand || process.argv.includes('--skip-screenshots')) return [];
 
   if (fs.existsSync(path.join(projectDir, 'package.json'))) {
-    execSync('npm ci --ignore-scripts', { cwd: projectDir, stdio: 'inherit' });
+    execSync('npm install --legacy-peer-deps --ignore-scripts', { cwd: projectDir, stdio: 'inherit' });
   }
 
   const child = spawn(previewCommand, {
