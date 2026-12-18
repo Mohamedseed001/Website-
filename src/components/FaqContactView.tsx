@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Copy, Mail, Send } from 'lucide-react';
 import { FAQ_ITEMS, PROFILE_INFO } from '../data/portfolioData';
 import type { ContactFormValues } from '../types/portfolio';
 import { validateContactForm } from '../utils/portfolioEngine';
+import { createSlidingWindowRateLimiter } from '../utils/security';
 
 export function FaqContactView() {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
@@ -13,15 +14,35 @@ export function FaqContactView() {
     message: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
+  const [rateLimitError, setRateLimitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const contactLimiterRef = useRef(
+    createSlidingWindowRateLimiter({
+      key: 'contact_submit',
+      maxRequests: 3,
+      windowMs: 120_000,
+      actionLabelAr: 'إرسال رسائل التواصل',
+      persistInSession: true,
+    })
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setRateLimitError(null);
+
     const validation = validateContactForm(formValues);
     if (!validation.valid) {
       setErrors(validation.errors);
       setSubmitted(false);
+      return;
+    }
+
+    const rateCheck = contactLimiterRef.current.consume();
+    if (!rateCheck.allowed) {
+      setErrors({});
+      setSubmitted(false);
+      setRateLimitError(rateCheck.message ?? 'يرجى الانتظار قليلاً قبل إعادة الإرسال.');
       return;
     }
 
@@ -135,6 +156,7 @@ export function FaqContactView() {
                 <input
                   id="contact-name"
                   type="text"
+                  maxLength={80}
                   value={formValues.name}
                   onChange={(e) =>
                     setFormValues((prev) => ({ ...prev, name: e.target.value }))
@@ -158,6 +180,7 @@ export function FaqContactView() {
                   id="contact-email-input"
                   type="email"
                   dir="ltr"
+                  maxLength={120}
                   value={formValues.email}
                   onChange={(e) =>
                     setFormValues((prev) => ({ ...prev, email: e.target.value }))
@@ -202,6 +225,7 @@ export function FaqContactView() {
                 <textarea
                   id="contact-msg"
                   rows={4}
+                  maxLength={1500}
                   value={formValues.message}
                   onChange={(e) =>
                     setFormValues((prev) => ({ ...prev, message: e.target.value }))
@@ -221,6 +245,15 @@ export function FaqContactView() {
                 <Send className="w-4 h-4" aria-hidden="true" />
                 <span>{submitted ? 'تم الإرسال ✓' : 'إرسال الرسالة'}</span>
               </button>
+
+              {rateLimitError && (
+                <p
+                  role="alert"
+                  className="p-3 rounded-xl bg-red-500/15 text-red-700 dark:text-red-300 text-xs font-medium text-center"
+                >
+                  {rateLimitError}
+                </p>
+              )}
 
               {submitted && (
                 <p

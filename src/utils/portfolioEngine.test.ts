@@ -23,6 +23,15 @@ import {
   filterProjectsByTech,
   queryProjectBot,
 } from './projectBotEngine';
+import {
+  createSlidingWindowRateLimiter,
+  isValidGiscusRepo,
+  parseStoredComments,
+  parseStoredRoadmapItems,
+  sanitizeAssetOrHttpsUrl,
+  sanitizeHttpUrl,
+  sanitizePlainText,
+} from './security';
 import type { ChangelogEntry, Project } from '../types/portfolio';
 
 const sampleProjects: Project[] = [
@@ -413,3 +422,67 @@ test('projectBotEngine filters projects by tech, summarizes architecture/solutio
     false
   );
 });
+
+test('security helpers strip XSS payloads, block unsafe URLs/SSRF, and validate stored schemas', () => {
+  const dirty = '<img src=x onerror=alert(1)>مرحباً<script>evil()</script>';
+  const cleaned = sanitizePlainText(dirty);
+  assert.equal(cleaned.includes('<script>'), false);
+  assert.equal(cleaned.includes('<img'), false);
+  assert.equal(cleaned.includes('مرحباً'), true);
+
+  assert.equal(sanitizeHttpUrl('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeHttpUrl('data:text/html,<script>alert(1)</script>'), undefined);
+  assert.equal(sanitizeHttpUrl('http://169.254.169.254/latest/meta-data/'), undefined);
+  assert.equal(sanitizeHttpUrl('https://10.0.0.5/internal'), undefined);
+  assert.equal(sanitizeHttpUrl('https://mando.store/demo'), 'https://mando.store/demo');
+
+  assert.equal(sanitizeAssetOrHttpsUrl('//evil.example/payload.png'), undefined);
+  assert.equal(sanitizeAssetOrHttpsUrl('/../../etc/passwd'), undefined);
+  assert.equal(
+    sanitizeAssetOrHttpsUrl('/screenshots/mando-pay/desktop.png'),
+    '/screenshots/mando-pay/desktop.png'
+  );
+
+  assert.equal(isValidGiscusRepo('mando-store/portfolio'), true);
+  assert.equal(isValidGiscusRepo('bad repo/<script>'), false);
+
+  const validMeta = normalizeProjectMetadata({
+    id: 'safe-app',
+    name: '<b>Safe</b> App',
+    summary: '<script>alert(1)</script>تطبيق آمن',
+    repoUrl: 'javascript:alert(1)',
+    liveUrl: 'http://169.254.169.254/latest/meta-data/',
+    downloadUrl: 'https://mando.store/downloads/safe-app',
+  });
+  assert.ok(validMeta);
+  assert.equal(validMeta.name, 'Safe App');
+  assert.equal(validMeta.summary, 'تطبيق آمن');
+  assert.equal(validMeta.repoUrl, 'https://github.com/mando-store');
+  assert.equal(validMeta.liveUrl, undefined);
+  assert.equal(validMeta.downloadUrl, 'https://mando.store/downloads/safe-app');
+
+  assert.deepEqual(parseStoredComments('[{"id":"1","author":"<script>","body":"ok"}]'), []);
+  assert.deepEqual(parseStoredRoadmapItems('[{"id":"1","status":"invalid_status"}]'), []);
+});
+
+test('slidingWindowRateLimiter enforces request quotas and recovers after time window', () => {
+  const limiter = createSlidingWindowRateLimiter({
+    key: 'test_action',
+    maxRequests: 2,
+    windowMs: 10_000,
+    actionLabelAr: 'الاختبار',
+  });
+
+  const t0 = 1_000_000;
+  assert.equal(limiter.consume(t0).allowed, true);
+  assert.equal(limiter.consume(t0 + 1000).allowed, true);
+
+  const blocked = limiter.consume(t0 + 2000);
+  assert.equal(blocked.allowed, false);
+  assert.ok(blocked.retryAfterSec >= 8);
+  assert.ok(blocked.message?.includes('ثانية'));
+
+  const recovered = limiter.consume(t0 + 10_500);
+  assert.equal(recovered.allowed, true);
+});
+

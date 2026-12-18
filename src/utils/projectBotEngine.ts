@@ -6,6 +6,7 @@ import {
 } from '../data/portfolioData';
 import type { ArabicSearchOptions, Project, TechId } from '../types/portfolio';
 import { normalizeArabicWithMap } from './portfolioEngine';
+import { sanitizePlainText } from './security';
 
 export type BotTechFilter = 'all' | TechId;
 
@@ -147,7 +148,8 @@ export function queryProjectBot(
   projects: Project[],
   techFilter: BotTechFilter = 'all'
 ): BotResponse {
-  const norm = normalizeQuery(rawQuery);
+  const cleanQuery = sanitizePlainText(rawQuery, 300);
+  const norm = normalizeQuery(cleanQuery);
   const scopedProjects = filterProjectsByTech(projects, techFilter);
 
   if (!norm) {
@@ -328,7 +330,7 @@ export function queryProjectBot(
   return {
     text:
       projects.length > 0
-        ? `لم أجد تطابقاً مباشراً لعبارة "${rawQuery}" في قاعدة بيانات المشاريع (${projects.length} مشروع). جرّب اختيار أحد الفلاتر التقنية أعلاه أو اسأل عن Flutter أو Full-Stack أو المعمارية.`
+        ? `لم أجد تطابقاً مباشراً لعبارة "${cleanQuery}" في قاعدة بيانات المشاريع (${projects.length} مشروع). جرّب اختيار أحد الفلاتر التقنية أعلاه أو اسأل عن Flutter أو Full-Stack أو المعمارية.`
         : `أنا ${PROFILE_INFO.developerName}. لا توجد مشاريع منشورة في قاعدة بيانات الـ metadata حالياً، ويمكنك استخدام الفلاتر التقنية أعلاه لاستعراض التخصصات أو السؤال عن الخبرة في Flutter و Full-Stack أو بيانات التواصل.`,
     matchedProjects: [],
     actions: [{ type: 'copy_email', label: `نسخ ${PROFILE_INFO.email}` }],

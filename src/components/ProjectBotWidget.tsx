@@ -20,6 +20,7 @@ import {
   type BotProjectSummary,
   type BotTechFilter,
 } from '../utils/projectBotEngine';
+import { createSlidingWindowRateLimiter, sanitizePlainText } from '../utils/security';
 import { TechIcon } from './TechIcon';
 
 interface ChatMessage {
@@ -70,6 +71,15 @@ export function ProjectBotWidget({
   ]);
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
+  const botLimiterRef = useRef(
+    createSlidingWindowRateLimiter({
+      key: 'bot_query',
+      maxRequests: 15,
+      windowMs: 30_000,
+      actionLabelAr: 'الاستعلامات السريعة',
+      persistInSession: true,
+    })
+  );
 
   const techFilters = useMemo(() => getAvailableBotTechFilters(projects), [projects]);
 
@@ -109,16 +119,30 @@ export function ProjectBotWidget({
   };
 
   const handleSendQuery = (rawText: string) => {
-    const trimmed = rawText.trim();
-    if (!trimmed) return;
+    const cleanText = sanitizePlainText(rawText, 300);
+    if (!cleanText) return;
 
-    const response = queryProjectBot(trimmed, projects, activeTechFilter);
+    const rateCheck = botLimiterRef.current.consume();
+    if (!rateCheck.allowed) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-rl-${Date.now()}`,
+          sender: 'bot',
+          text: rateCheck.message ?? 'يرجى الانتظار قليلاً قبل إرسال استعلام جديد.',
+          actions: [],
+        },
+      ]);
+      return;
+    }
+
+    const response = queryProjectBot(cleanText, projects, activeTechFilter);
     setMessages((prev) => [
       ...prev,
       {
         id: `u-${Date.now()}`,
         sender: 'user',
-        text: trimmed,
+        text: cleanText,
       },
       {
         id: `b-${Date.now() + 1}`,
@@ -396,6 +420,7 @@ export function ProjectBotWidget({
             <input
               id="bot-query-input"
               type="text"
+              maxLength={300}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="اسأل عن مشروع، تقنية، أو معمارية..."

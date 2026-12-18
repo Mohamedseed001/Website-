@@ -11,6 +11,7 @@ import {
 import type { Project, ProjectCategory, ProjectStatus } from '../types/portfolio';
 import { formatCompactNumber } from '../utils/portfolioEngine';
 import { getCategoryLabel } from '../utils/projectMetadataLoader';
+import { sanitizeHttpUrl } from '../utils/security';
 import { TechIcon } from './TechIcon';
 
 interface ProjectsSectionProps {
@@ -121,6 +122,7 @@ export function ProjectsSection({
           <input
             id="project-search"
             type="search"
+            maxLength={120}
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
             placeholder="ابحث بالاسم أو التقنية (Flutter, React...)"
@@ -220,9 +222,9 @@ export function ProjectsSection({
 
                   <div className="flex items-center gap-1.5">
                     <a
-                      href={project.repoUrl}
+                      href={sanitizeHttpUrl(project.repoUrl, { fallback: 'https://github.com/mando-store' })}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       aria-label={`مستودع ${project.name}`}
                       title="المستودع على GitHub"
                       className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 transition-colors"
@@ -230,9 +232,9 @@ export function ProjectsSection({
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     </a>
                     <a
-                      href={project.downloadUrl}
+                      href={sanitizeHttpUrl(project.downloadUrl, { fallback: 'https://github.com/mando-store' })}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       aria-label={`تحميل ${project.name}`}
                       title="رابط المشروع أو التحميل"
                       className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary border border-light-outline-variant/60 dark:border-dark-outline-variant/60 transition-colors"

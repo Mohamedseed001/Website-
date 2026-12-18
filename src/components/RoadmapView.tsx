@@ -1,7 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, CheckCircle2, Clock, Compass, Sparkles } from 'lucide-react';
 import { INITIAL_ROADMAP_ITEMS } from '../data/portfolioData';
 import type { Project, RoadmapItem, RoadmapStatus } from '../types/portfolio';
+import {
+  createSlidingWindowRateLimiter,
+  parseStoredRoadmapItems,
+  parseStoredVoteIds,
+  RoadmapProposalInputSchema,
+} from '../utils/security';
 
 const STORAGE_VOTES_KEY = 'mando_roadmap_votes_v1';
 const STORAGE_PROPOSALS_KEY = 'mando_roadmap_proposals_v1';
@@ -37,16 +43,14 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
   const [statusFilter, setStatusFilter] = useState<'all' | RoadmapStatus>('all');
   const [votedIds, setVotedIds] = useState<string[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_VOTES_KEY);
-      return raw ? (JSON.parse(raw) as string[]) : [];
+      return parseStoredVoteIds(localStorage.getItem(STORAGE_VOTES_KEY));
     } catch {
       return [];
     }
   });
   const [customProposals, setCustomProposals] = useState<RoadmapItem[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_PROPOSALS_KEY);
-      return raw ? (JSON.parse(raw) as RoadmapItem[]) : [];
+      return parseStoredRoadmapItems(localStorage.getItem(STORAGE_PROPOSALS_KEY));
     } catch {
       return [];
     }
@@ -57,7 +61,17 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
   );
   const [proposalTitle, setProposalTitle] = useState('');
   const [proposalDesc, setProposalDesc] = useState('');
+  const [proposalError, setProposalError] = useState<string | null>(null);
   const [proposalSuccess, setProposalSuccess] = useState(false);
+  const proposalLimiterRef = useRef(
+    createSlidingWindowRateLimiter({
+      key: 'proposal_submit',
+      maxRequests: 4,
+      windowMs: 120_000,
+      actionLabelAr: 'إضافة المقترحات',
+      persistInSession: true,
+    })
+  );
 
   useEffect(() => {
     try {
@@ -92,21 +106,39 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
 
   const handleSubmitProposal = (e: React.FormEvent) => {
     e.preventDefault();
-    if (proposalTitle.trim().length < 4 || proposalDesc.trim().length < 8) return;
+    setProposalError(null);
+
+    const parsed = RoadmapProposalInputSchema.safeParse({
+      projectName: proposalProject,
+      title: proposalTitle,
+      description: proposalDesc,
+    });
+    if (!parsed.success) {
+      setProposalError(parsed.error.issues[0]?.message ?? 'يرجى التحقق من صحة المدخلات.');
+      setProposalSuccess(false);
+      return;
+    }
+
+    const rateCheck = proposalLimiterRef.current.consume();
+    if (!rateCheck.allowed) {
+      setProposalError(rateCheck.message ?? 'يرجى الانتظار قبل إرسال مقترح جديد.');
+      setProposalSuccess(false);
+      return;
+    }
 
     const newItem: RoadmapItem = {
       id: `prop-${Date.now()}`,
       quarter: 'مقترح جديد',
-      projectName: proposalProject,
-      title: proposalTitle.trim(),
-      description: proposalDesc.trim(),
+      projectName: parsed.data.projectName,
+      title: parsed.data.title,
+      description: parsed.data.description,
       status: 'proposed',
       statusLabel: 'مقترح مجتمعي',
       progress: 0,
       votes: 1,
     };
 
-    setCustomProposals((prev) => [newItem, ...prev]);
+    setCustomProposals((prev) => [newItem, ...prev].slice(0, 50));
     setVotedIds((prev) => [...prev, newItem.id]);
     setProposalTitle('');
     setProposalDesc('');
@@ -255,6 +287,7 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
                 type="text"
                 required
                 minLength={4}
+                maxLength={120}
                 value={proposalTitle}
                 onChange={(e) => setProposalTitle(e.target.value)}
                 placeholder="مثال: دعم فهرسة ملفات PDF مباشرة"
@@ -274,6 +307,7 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
                 rows={3}
                 required
                 minLength={8}
+                maxLength={500}
                 value={proposalDesc}
                 onChange={(e) => setProposalDesc(e.target.value)}
                 placeholder="كيف ستساعد هذه الميزة مطوري المشاريع العربية؟"
@@ -287,6 +321,15 @@ export function RoadmapView({ projects = [] }: { projects?: Project[] }) {
             >
               إضافة المقترح إلى الخريطة
             </button>
+
+            {proposalError && (
+              <p
+                role="alert"
+                className="p-3 rounded-xl bg-red-500/15 text-red-700 dark:text-red-300 text-xs font-medium text-center"
+              >
+                {proposalError}
+              </p>
+            )}
 
             {proposalSuccess && (
               <p className="p-3 rounded-xl bg-success/20 text-emerald-800 dark:text-success text-xs font-medium text-center">

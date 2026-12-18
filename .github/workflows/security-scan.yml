@@ -1,0 +1,45 @@
+name: Continuous Security & Vulnerability Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependency-and-code-scan:
+    name: Vulnerability Audit, Static Typecheck & Security Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run npm vulnerability audit
+        run: npm audit --audit-level=moderate
+
+      - name: Run TypeScript typecheck
+        run: npm run lint
+
+      - name: Run security & unit test suite
+        run: npm run test
+
+      - name: Verify production build
+        run: npm run build

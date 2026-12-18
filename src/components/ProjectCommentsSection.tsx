@@ -1,30 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, Send } from 'lucide-react';
 import type { Project } from '../types/portfolio';
-
-interface ProjectComment {
-  id: string;
-  author: string;
-  body: string;
-  createdAt: string;
-}
+import {
+  createSlidingWindowRateLimiter,
+  isValidGiscusRepo,
+  parseStoredComments,
+  ProjectCommentInputSchema,
+  sanitizePlainText,
+  type SafeStoredComment,
+} from '../utils/security';
 
 function getStorageKey(term: string): string {
-  return `mando_project_comments_${term}`;
+  const safeTerm = sanitizePlainText(term, 64).replace(/[^a-zA-Z0-9_-]/g, '');
+  return `mando_project_comments_${safeTerm || 'default'}`;
 }
 
 export function ProjectCommentsSection({ project }: { project: Project }) {
   const commentsConfig = project.comments;
-  const term = commentsConfig?.term || project.id;
+  const term = sanitizePlainText(commentsConfig?.term || project.id, 64) || project.id;
   const isGiscusConfigured =
     commentsConfig?.provider === 'giscus' &&
-    Boolean(commentsConfig.repo && commentsConfig.repoId && commentsConfig.categoryId);
+    isValidGiscusRepo(commentsConfig.repo) &&
+    Boolean(commentsConfig.repoId && commentsConfig.categoryId);
 
   const giscusContainerRef = useRef<HTMLDivElement | null>(null);
-  const [comments, setComments] = useState<ProjectComment[]>(() => {
+  const commentLimiterRef = useRef(
+    createSlidingWindowRateLimiter({
+      key: 'comment_post',
+      maxRequests: 5,
+      windowMs: 60_000,
+      actionLabelAr: 'نشر التعليقات',
+      persistInSession: true,
+    })
+  );
+
+  const [comments, setComments] = useState<SafeStoredComment[]>(() => {
     try {
-      const raw = localStorage.getItem(getStorageKey(term));
-      return raw ? (JSON.parse(raw) as ProjectComment[]) : [];
+      return parseStoredComments(localStorage.getItem(getStorageKey(term)));
     } catch {
       return [];
     }
@@ -35,8 +47,7 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(getStorageKey(term));
-      setComments(raw ? (JSON.parse(raw) as ProjectComment[]) : []);
+      setComments(parseStoredComments(localStorage.getItem(getStorageKey(term))));
     } catch {
       setComments([]);
     }
@@ -46,16 +57,16 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
     if (!isGiscusConfigured || !giscusContainerRef.current || !commentsConfig) return;
 
     const container = giscusContainerRef.current;
-    container.innerHTML = '';
+    container.replaceChildren();
 
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
     script.async = true;
     script.crossOrigin = 'anonymous';
-    script.setAttribute('data-repo', commentsConfig.repo!);
-    script.setAttribute('data-repo-id', commentsConfig.repoId!);
-    script.setAttribute('data-category', commentsConfig.category || 'General');
-    script.setAttribute('data-category-id', commentsConfig.categoryId!);
+    script.setAttribute('data-repo', commentsConfig.repo!.trim());
+    script.setAttribute('data-repo-id', sanitizePlainText(commentsConfig.repoId, 80));
+    script.setAttribute('data-category', sanitizePlainText(commentsConfig.category || 'General', 64));
+    script.setAttribute('data-category-id', sanitizePlainText(commentsConfig.categoryId, 80));
     script.setAttribute('data-mapping', 'specific');
     script.setAttribute('data-term', term);
     script.setAttribute('data-strict', '0');
@@ -73,25 +84,27 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanAuthor = author.trim();
-    const cleanBody = body.trim();
-    if (cleanAuthor.length < 2) {
-      setErrorMsg('يرجى إدخال الاسم (حرفان على الأقل).');
-      return;
-    }
-    if (cleanBody.length < 4) {
-      setErrorMsg('يرجى كتابة تعليق لا يقل عن 4 أحرف.');
+
+    const parsed = ProjectCommentInputSchema.safeParse({ author, body });
+    if (!parsed.success) {
+      setErrorMsg(parsed.error.issues[0]?.message ?? 'يرجى التحقق من صحة المدخلات.');
       return;
     }
 
-    const nextComment: ProjectComment = {
+    const rateCheck = commentLimiterRef.current.consume();
+    if (!rateCheck.allowed) {
+      setErrorMsg(rateCheck.message ?? 'يرجى الانتظار قبل إضافة تعليق جديد.');
+      return;
+    }
+
+    const nextComment: SafeStoredComment = {
       id: `cmt-${Date.now()}`,
-      author: cleanAuthor,
-      body: cleanBody,
+      author: parsed.data.author,
+      body: parsed.data.body,
       createdAt: new Date().toISOString().slice(0, 10),
     };
 
-    const nextList = [nextComment, ...comments];
+    const nextList = [nextComment, ...comments].slice(0, 100);
     setComments(nextList);
     try {
       localStorage.setItem(getStorageKey(term), JSON.stringify(nextList));
@@ -139,6 +152,7 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
                 <input
                   id="comment-author"
                   type="text"
+                  maxLength={50}
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
                   placeholder="اسمك أو معرفك"
@@ -157,6 +171,7 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
                   <input
                     id="comment-body"
                     type="text"
+                    maxLength={600}
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     placeholder="شارك رأيك أو استفسارك..."
@@ -173,7 +188,9 @@ export function ProjectCommentsSection({ project }: { project: Project }) {
               </div>
             </div>
             {errorMsg && (
-              <p className="text-xs text-red-600 dark:text-red-400">{errorMsg}</p>
+              <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                {errorMsg}
+              </p>
             )}
           </form>
 

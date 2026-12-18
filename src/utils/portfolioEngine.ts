@@ -8,13 +8,14 @@ import type {
   ReleaseType,
   SearchMatchSegment,
 } from '../types/portfolio';
+import { sanitizePlainText, validateAndSanitizeContactForm } from './security';
 
 export function filterProjects(
   projects: Project[],
   category: ProjectCategory,
   query: string
 ): Project[] {
-  const cleanQuery = query.trim().toLowerCase();
+  const cleanQuery = sanitizePlainText(query, 120).toLowerCase();
 
   return projects.filter((project) => {
     const matchesCategory = category === 'all' || project.category === category;
@@ -204,28 +205,11 @@ export function filterChangelog(
 
 export function validateContactForm(
   values: ContactFormValues
-): { valid: boolean; errors: Partial<Record<keyof ContactFormValues, string>> } {
-  const errors: Partial<Record<keyof ContactFormValues, string>> = {};
-
-  if (values.name.trim().length < 2) {
-    errors.name = 'يرجى كتابة الاسم الكامل (حرفان على الأقل).';
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(values.email.trim())) {
-    errors.email = 'يرجى إدخال بريد إلكتروني صحيح.';
-  }
-
-  if (!values.topic.trim()) {
-    errors.topic = 'يرجى اختيار موضوع الرسالة.';
-  }
-
-  if (values.message.trim().length < 10) {
-    errors.message = 'يرجى كتابة تفاصيل الرسالة (10 أحرف على الأقل).';
-  }
-
+): { valid: boolean; errors: Partial<Record<keyof ContactFormValues, string>>; sanitized: ContactFormValues } {
+  const result = validateAndSanitizeContactForm(values);
   return {
-    valid: Object.keys(errors).length === 0,
-    errors,
+    valid: result.valid,
+    errors: result.errors,
+    sanitized: result.sanitized,
   };
 }

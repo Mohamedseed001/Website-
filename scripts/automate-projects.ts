@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync, spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { buildAutomatedProjectMetadata } from '../src/utils/readmeAnalyzer';
+import { sanitizeHttpUrl } from '../src/utils/security';
 import type { ProjectMetadataInput, ProjectScreenshot } from '../src/types/portfolio';
 
 interface RawProjectManifest {
@@ -34,19 +35,39 @@ function readTextSafe(filePath: string): string {
   }
 }
 
+function resolveConfinedPath(baseDir: string, ...segments: string[]): string {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, ...segments);
+  if (!resolvedTarget.startsWith(resolvedBase + path.sep)) {
+    throw new Error(`Unsafe path rejected outside ${resolvedBase}`);
+  }
+  return resolvedTarget;
+}
+
+const ALLOWED_PREVIEW_BINS = new Set(['npm', 'npx', 'pnpm', 'bun', 'node', 'vite', 'flutter']);
+
 async function capturePlaywrightScreenshots(options: {
   projectId: string;
   targetUrl: string;
+  allowLocalhostHttp?: boolean;
 }): Promise<ProjectScreenshot[]> {
   if (process.argv.includes('--skip-screenshots')) {
     return [];
   }
 
-  const outDir = path.join(SCREENSHOTS_PUBLIC_DIR, options.projectId);
+  const safeTargetUrl = sanitizeHttpUrl(options.targetUrl, {
+    allowLocalhostHttp: options.allowLocalhostHttp,
+  });
+  if (!safeTargetUrl) {
+    console.warn(`[automate-projects] Rejected unsafe targetUrl for ${options.projectId}`);
+    return [];
+  }
+
+  const outDir = resolveConfinedPath(SCREENSHOTS_PUBLIC_DIR, options.projectId);
   fs.mkdirSync(outDir, { recursive: true });
 
-  const desktopOut = path.join(outDir, 'desktop.png');
-  const mobileOut = path.join(outDir, 'mobile.png');
+  const desktopOut = resolveConfinedPath(outDir, 'desktop.png');
+  const mobileOut = resolveConfinedPath(outDir, 'mobile.png');
 
   try {
     // Dynamically load playwright installed in GitHub Actions CI without bundling it into Vite
@@ -70,13 +91,13 @@ async function capturePlaywrightScreenshots(options: {
     try {
       const desktopContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       const desktopPage = await desktopContext.newPage();
-      await desktopPage.goto(options.targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
+      await desktopPage.goto(safeTargetUrl, { waitUntil: 'networkidle', timeout: 30000 });
       await desktopPage.screenshot({ path: desktopOut, fullPage: false });
       await desktopContext.close();
 
       const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const mobilePage = await mobileContext.newPage();
-      await mobilePage.goto(options.targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
+      await mobilePage.goto(safeTargetUrl, { waitUntil: 'networkidle', timeout: 30000 });
       await mobilePage.screenshot({ path: mobileOut, fullPage: false });
       await mobileContext.close();
     } finally {
@@ -91,7 +112,7 @@ async function capturePlaywrightScreenshots(options: {
         variant: 'image',
         imageUrl: `/screenshots/${options.projectId}/desktop.png`,
         viewport: '1280×800',
-        lines: [`Captured live from ${options.targetUrl}`],
+        lines: [`Captured live from ${safeTargetUrl}`],
         metrics: [
           { label: 'الدقة', value: '1280×800' },
           { label: 'الأداة', value: 'Playwright' },
@@ -105,7 +126,7 @@ async function capturePlaywrightScreenshots(options: {
         variant: 'image',
         imageUrl: `/screenshots/${options.projectId}/mobile.png`,
         viewport: '390×844',
-        lines: [`Captured responsive view from ${options.targetUrl}`],
+        lines: [`Captured responsive view from ${safeTargetUrl}`],
         metrics: [
           { label: 'الدقة', value: '390×844' },
           { label: 'التجاوب', value: 'Mobile' },
@@ -126,14 +147,29 @@ async function runPreviewAndCapture(
   previewPort = 4173
 ): Promise<ProjectScreenshot[]> {
   if (!previewCommand || process.argv.includes('--skip-screenshots')) return [];
-
-  if (fs.existsSync(path.join(projectDir, 'package.json'))) {
-    execSync('npm install --legacy-peer-deps --ignore-scripts', { cwd: projectDir, stdio: 'inherit' });
+  if (/[;&|`$<>]/.test(previewCommand)) {
+    console.warn(`[automate-projects] Rejected unsafe previewCommand characters for ${projectId}`);
+    return [];
   }
 
-  const child = spawn(previewCommand, {
+  const tokens = previewCommand.trim().split(/\s+/).filter(Boolean);
+  const bin = tokens[0];
+  const args = tokens.slice(1);
+  if (!bin || !ALLOWED_PREVIEW_BINS.has(bin)) {
+    console.warn(`[automate-projects] Disallowed preview command binary "${bin}" for ${projectId}`);
+    return [];
+  }
+
+  if (fs.existsSync(path.join(projectDir, 'package.json'))) {
+    execFileSync('npm', ['install', '--legacy-peer-deps', '--ignore-scripts'], {
+      cwd: projectDir,
+      stdio: 'inherit',
+    });
+  }
+
+  const child = spawn(bin, args, {
     cwd: projectDir,
-    shell: true,
+    shell: false,
     stdio: 'ignore',
     detached: true,
   });
@@ -143,6 +179,7 @@ async function runPreviewAndCapture(
     return await capturePlaywrightScreenshots({
       projectId,
       targetUrl: `http://127.0.0.1:${previewPort}`,
+      allowLocalhostHttp: true,
     });
   } finally {
     if (child.pid) {
@@ -176,6 +213,11 @@ async function main() {
   const generatedProjects: ProjectMetadataInput[] = [];
 
   for (const [projectId, projectDir] of discoveredDirs.entries()) {
+    if (!/^[a-zA-Z0-9_-]+$/.test(projectId)) {
+      console.warn(`[automate-projects] Skipping invalid project directory name: ${projectId}`);
+      continue;
+    }
+
     const readmeContent =
       readTextSafe(path.join(projectDir, 'README.md')) ||
       readTextSafe(path.join(projectDir, 'readme.md'));
@@ -201,6 +243,7 @@ async function main() {
       capturedScreenshots = await capturePlaywrightScreenshots({
         projectId,
         targetUrl: draft.liveUrl,
+        allowLocalhostHttp: false,
       });
     } else if (existingMetadata?.previewCommand) {
       capturedScreenshots = await runPreviewAndCapture(
@@ -222,10 +265,10 @@ async function main() {
       giscusConfig,
     });
 
-    const targetMetaDir = path.join(ROOT_DIR, 'src', 'projects', projectId);
+    const targetMetaDir = resolveConfinedPath(path.join(ROOT_DIR, 'src', 'projects'), projectId);
     fs.mkdirSync(targetMetaDir, { recursive: true });
     fs.writeFileSync(
-      path.join(targetMetaDir, 'metadata.json'),
+      resolveConfinedPath(targetMetaDir, 'metadata.json'),
       `${JSON.stringify(finalMetadata, null, 2)}\n`,
       'utf8'
     );

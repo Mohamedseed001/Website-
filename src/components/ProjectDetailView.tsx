@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Project, ProjectScreenshot } from '../types/portfolio';
 import { formatCompactNumber } from '../utils/portfolioEngine';
+import { sanitizeAssetOrHttpsUrl, sanitizeHttpUrl } from '../utils/security';
 import { ProjectCommentsSection } from './ProjectCommentsSection';
 import { TechIcon } from './TechIcon';
 
@@ -44,10 +45,10 @@ function ScreenshotCanvas({
         </span>
       </div>
 
-      {shot.imageUrl ? (
+      {sanitizeAssetOrHttpsUrl(shot.imageUrl) ? (
         <div className="rounded-lg overflow-hidden border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container dark:bg-dark-surface-container">
           <img
-            src={shot.imageUrl}
+            src={sanitizeAssetOrHttpsUrl(shot.imageUrl)}
             alt={shot.title}
             className="w-full h-auto max-h-[360px] object-contain mx-auto"
           />
@@ -421,18 +422,18 @@ export function ProjectDetailView({ project, isDark, onBack }: ProjectDetailView
 
           <div className="flex flex-wrap lg:flex-col gap-3 shrink-0">
             <a
-              href={project.downloadUrl}
+              href={sanitizeHttpUrl(project.downloadUrl, { fallback: 'https://github.com/mando-store' })}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container text-sm font-medium whitespace-nowrap"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>تحميل {project.version}</span>
             </a>
             <a
-              href={project.repoUrl}
+              href={sanitizeHttpUrl(project.repoUrl, { fallback: 'https://github.com/mando-store' })}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium whitespace-nowrap"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -616,8 +617,8 @@ export function ProjectDetailView({ project, isDark, onBack }: ProjectDetailView
         </div>
       </section>
 
-      {/* Live Preview Panel (when liveUrl is provided in metadata) */}
-      {project.liveUrl && (
+      {/* Live Preview Panel (when liveUrl is a verified HTTPS URL in metadata) */}
+      {sanitizeHttpUrl(project.liveUrl) && (
         <section
           aria-labelledby="live-preview-heading"
           className="flex flex-col gap-4 p-5 sm:p-6 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
@@ -631,7 +632,7 @@ export function ProjectDetailView({ project, isDark, onBack }: ProjectDetailView
                 المعاينة المباشرة للتطبيق
               </h2>
               <p dir="ltr" className="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                {project.liveUrl}
+                {sanitizeHttpUrl(project.liveUrl)}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -643,9 +644,9 @@ export function ProjectDetailView({ project, isDark, onBack }: ProjectDetailView
                 {showLivePreview ? 'إخفاء المعاينة' : 'فتح المعاينة المباشرة'}
               </button>
               <a
-                href={project.liveUrl}
+                href={sanitizeHttpUrl(project.liveUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium"
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -657,8 +658,10 @@ export function ProjectDetailView({ project, isDark, onBack }: ProjectDetailView
           {showLivePreview && (
             <div className="rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
               <iframe
-                src={project.liveUrl}
+                src={sanitizeHttpUrl(project.liveUrl)}
                 title={`معاينة ${project.name}`}
+                sandbox="allow-scripts allow-forms"
+                referrerPolicy="no-referrer"
                 className="w-full h-[460px] border-0"
                 loading="lazy"
               />

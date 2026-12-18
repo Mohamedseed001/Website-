@@ -126,7 +126,7 @@ export function HeroAndStats({
             <a
               href={PROFILE_INFO.githubUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 text-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               <span dir="ltr" className="font-mono text-xs">
