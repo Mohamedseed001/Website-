@@ -30,6 +30,13 @@ export default function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
+useEffect(() => {
+  const currentPath = window.location.pathname.replace('/Website-/', '') || window.location.hash.replace('#', '');
+  if (currentPath
+  if (currentPath && currentPath !== '/') {
+    setActiveRoute(currentPath);
+  }
+}, []);
 
   useEffect(() => {
     const root = document.documentElement;
