@@ -32,7 +32,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
 useEffect(() => {
   const currentPath = window.location.pathname.replace('/Website-/', '') || window.location.hash.replace('#', '');
-  if (currentPath
+  if (currentPath) 
   if (currentPath && currentPath !== '/') {
     setActiveRoute(currentPath);
   }
