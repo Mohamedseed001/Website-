@@ -14,7 +14,7 @@
     "security:scan": "npm run lint && npm run test && npm run security:audit"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
+    "@google/genai": "^3.11.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/dompurify": "^3.0.5",
     "@vitejs/plugin-react": "^6.1.1",
